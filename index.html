@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BA & PM Portfolio Dashboard + Analytics Hub</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col md:flex-row">
+
+    <!-- Mobile Header -->
+    <div class="md:hidden bg-slate-900 text-white flex justify-between items-center p-4 sticky top-0 z-50 shadow-md">
+        <div class="flex items-center space-x-2">
+            <i class="fa-solid fa-chart-line text-brand-500 text-xl"></i>
+            <span class="font-bold text-lg tracking-wide">PM/BA Hub</span>
+        </div>
+        <button id="mobileMenuBtn" class="text-slate-300 hover:text-white focus:outline-none">
+            <i class="fa-solid fa-bars text-xl"></i>
+        </button>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="w-full md:w-64 bg-slate-900 text-slate-300 flex-shrink-0 hidden md:flex flex-col justify-between min-h-screen p-4 sticky top-0 h-screen overflow-y-auto z-40">
+        <div>
+            <!-- Logo / Header -->
+            <div class="flex items-center space-x-3 px-3 py-4 border-b border-slate-800 mb-6">
+                <div class="bg-brand-600 text-white p-2.5 rounded-xl shadow-lg shadow-brand-500/30">
+                    <i class="fa-solid fa-diagram-project text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-white tracking-wide text-base">PM & Analytics</h1>
+                    <p class="text-xs text-slate-400">Portfolio & Tools Hub</p>
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="space-y-1">
+                <button onclick="switchTab('overview')" id="nav-overview" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition duration-200 text-sm font-medium hover:bg-slate-800 hover:text-white">
+                    <i class="fa-solid fa-house w-5 text-center text-brand-500"></i>
+                    <span>Overview & Metrics</span>
+                </button>
+
+                <button onclick="switchTab('artifacts')" id="nav-artifacts" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition duration-200 text-sm font-medium hover:bg-slate-800 hover:text-white">
+                    <i class="fa-solid fa-list-check w-5 text-center text-emerald-500"></i>
+                    <span>BA & PM Artifacts</span>
+                </button>
+
+                <button onclick="switchTab('analytics')" id="nav-analytics" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition duration-200 text-sm font-medium hover:bg-slate-800 hover:text-white">
+                    <i class="fa-solid fa-database w-5 text-center text-amber-500"></i>
+                    <span>SQL & Data Analytics</span>
+                </button>
+
+                <button onclick="switchTab('affiliate')" id="nav-affiliate" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition duration-200 text-sm font-medium hover:bg-slate-800 hover:text-white">
+                    <i class="fa-solid fa-cart-shopping w-5 text-center text-rose-500"></i>
+                    <span>Affiliate Tracker</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Footer / Github Status Tag -->
+        <div class="border-t border-slate-800 pt-4 px-3">
+            <div class="bg-slate-800/80 rounded-xl p-3 border border-slate-700/50">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-semibold text-slate-300">GitHub Commit Sync</span>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Active</span>
+                </div>
+                <p class="text-[11px] text-slate-400">Daily contributions & artifacts updated.</p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 p-4 md:p-8 overflow-y-auto min-h-screen">
+
+        <!-- Notification Toast Box -->
+        <div id="toast" class="hidden fixed bottom-5 right-5 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-2xl border border-slate-700 z-50 flex items-center space-x-3">
+            <i class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+            <span id="toast-message" class="text-sm font-medium">Message here</span>
+        </div>
+
+        <!-- TAB 1: OVERVIEW & DASHBOARD -->
+        <section id="tab-overview" class="tab-content active space-y-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-5">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Executive Dashboard</h2>
+                    <p class="text-sm text-slate-500">Ringkasan aktivitas analisis bisnis, manajemen produk, dan performa campaign.</p>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <span class="text-xs font-semibold bg-brand-50 text-brand-700 px-3 py-1.5 rounded-lg border border-brand-100">
+                        <i class="fa-regular fa-clock mr-1"></i> Updated: Live Session
+                    </span>
+                </div>
+            </div>
+
+            <!-- Stats Cards Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between text-slate-500 text-sm mb-2">
+                        <span>User Stories Generated</span>
+                        <div class="p-2 bg-emerald-50 text-emerald-600 rounded-lg"><i class="fa-solid fa-rectangle-list"></i></div>
+                    </div>
+                    <div class="text-2xl font-bold text-slate-900" id="stat-stories-count">24</div>
+                    <span class="text-xs text-emerald-600 font-medium flex items-center mt-2">
+                        <i class="fa-solid fa-arrow-trend-up mr-1"></i> Ready for Sprint Backlog
+                    </span>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between text-slate-500 text-sm mb-2">
+                        <span>SQL Snippets Saved</span>
+                        <div class="p-2 bg-amber-50 text-amber-600 rounded-lg"><i class="fa-solid fa-code"></i></div>
+                    </div>
+                    <div class="text-2xl font-bold text-slate-900">12 Queries</div>
+                    <span class="text-xs text-slate-500 font-medium flex items-center mt-2">
+                        Optimized for MySQL / BigQuery
+                    </span>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between text-slate-500 text-sm mb-2">
+                        <span>Tracked Affiliate Clicks</span>
+                        <div class="p-2 bg-indigo-50 text-indigo-600 rounded-lg"><i class="fa-solid fa-hand-pointer"></i></div>
+                    </div>
+                    <div class="text-2xl font-bold text-slate-900">1,840</div>
+                    <span class="text-xs text-emerald-600 font-medium flex items-center mt-2">
+                        <i class="fa-solid fa-arrow-trend-up mr-1"></i> +14.2% minggu ini
+                    </span>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between text-slate-500 text-sm mb-2">
+                        <span>Est. Commission (IDR)</span>
+                        <div class="p-2 bg-rose-50 text-rose-600 rounded-lg"><i class="fa-solid fa-wallet"></i></div>
+                    </div>
+                    <div class="text-2xl font-bold text-slate-900">Rp 1.450.000</div>
+                    <span class="text-xs text-slate-500 font-medium flex items-center mt-2">
+                        Konversi rate 3.8%
+                    </span>
+                </div>
+            </div>
+
+            <!-- Dashboard Visualizations -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Main Chart -->
+                <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-slate-800 text-base">Affiliate Traffic vs Revenue</h3>
+                        <span class="text-xs text-slate-400">Bulanan</span>
+                    </div>
+                    <div class="relative h-64 w-full">
+                        <canvas id="overviewChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Sprint / Task Status -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-base mb-4">BRD Readiness Status</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                    <span>Requirements Gathering</span>
+                                    <span class="text-emerald-600">100%</span>
+                                </div>
+                                <div class="w-full bg-slate-100 rounded-full h-2">
+                                    <div class="bg-emerald-500 h-2 rounded-full" style="width: 100%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                    <span>Process Flow & Diagrams</span>
+                                    <span class="text-indigo-600">85%</span>
+                                </div>
+                                <div class="w-full bg-slate-100 rounded-full h-2">
+                                    <div class="bg-indigo-500 h-2 rounded-full" style="width: 85%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                    <span>Data Architecture & SQL</span>
+                                    <span class="text-amber-600">60%</span>
+                                </div>
+                                <div class="w-full bg-slate-100 rounded-full h-2">
+                                    <div class="bg-amber-500 h-2 rounded-full" style="width: 60%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-100">
+                        <button onclick="switchTab('artifacts')" class="w-full py-2.5 bg-slate-900 text-white text-xs font-medium rounded-xl hover:bg-slate-800 transition">
+                            Kelola Artifact PM Sekarang &rarr;
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: BA & PM ARTIFACTS -->
+        <section id="tab-artifacts" class="tab-content space-y-6">
+            <div class="border-b border-slate-200 pb-5">
+                <h2 class="text-2xl font-bold text-slate-900 tracking-tight">BA & PM Requirements Artifacts</h2>
+                <p class="text-sm text-slate-500">Generator User Story, Visualisasi Process Flow, dan Checklist BRD/PRD.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Left: User Story Generator Form -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                    <h3 class="font-bold text-slate-800 text-lg flex items-center">
+                        <i class="fa-solid fa-pen-to-square text-brand-600 mr-2"></i> User Story Generator
+                    </h3>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">As a (User Role)</label>
+                        <input type="text" id="us-user" placeholder="e.g. Shopee Affiliate Buyer" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">I want to (Action / Goal)</label>
+                        <input type="text" id="us-action" placeholder="e.g. see discount voucher directly" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">So that (Business Value)</label>
+                        <input type="text" id="us-value" placeholder="e.g. I can complete checkout faster" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Acceptance Criteria (AC)</label>
+                        <textarea id="us-ac" rows="3" placeholder="- User can click copy button&#10;- Toast message appears on click" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none"></textarea>
+                    </div>
+
+                    <button onclick="generateUserStory()" class="w-full py-2.5 bg-brand-600 text-white text-sm font-semibold rounded-xl hover:bg-brand-700 transition flex items-center justify-center">
+                        <i class="fa-solid fa-plus mr-2"></i> Tambah User Story
+                    </button>
+                </div>
+
+                <!-- Right: Story Cards & BRD Checklist -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- User Stories List -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-bold text-slate-800 text-base">Generated Backlog User Stories</h3>
+                            <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-medium" id="stories-badge">2 Stories</span>
+                        </div>
+                        <div id="stories-container" class="space-y-4 max-h-[350px] overflow-y-auto pr-1">
+                            <!-- Story Item Default 1 -->
+                            <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2 relative">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-brand-600 bg-brand-50 px-2.5 py-0.5 rounded-md border border-brand-200">US-001</span>
+                                    <button onclick="copyText(this)" data-copy="As a Buyer, I want to filter products by rating so that I buy trusted items." class="text-xs text-slate-400 hover:text-slate-600"><i class="fa-regular fa-copy mr-1"></i>Copy</button>
+                                </div>
+                                <p class="text-sm font-semibold text-slate-800">
+                                    As a <span class="text-brand-600">Buyer</span>, I want to <span class="text-brand-600">filter products by rating</span> so that <span class="text-brand-600">I buy trusted items</span>.
+                                </p>
+                                <div class="text-xs text-slate-600 bg-white p-2.5 rounded-lg border border-slate-200">
+                                    <strong>AC:</strong> Filter rating dropdown (1-5 stars); Grid updates without page reload.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BRD Readiness Checklist -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                        <h3 class="font-bold text-slate-800 text-base mb-3">BRD / PRD Checklist</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                            <label class="flex items-center space-x-3 p-3 bg-slate-50 rounded-xl cursor-pointer hover:bg-slate-100 transition">
+                                <input type="checkbox" checked class="w-4 h-4 text-brand-600 rounded border-slate-300 focus:ring-brand-500">
+                                <span class="text-slate-700 font-medium">Business Objectives & Scope</span>
+                            </label>
+                            <label class="flex items-center space-x-3 p-3 bg-slate-50 rounded-xl cursor-pointer hover:bg-slate-100 transition">
+                                <input type="checkbox" checked class="w-4 h-4 text-brand-600 rounded border-slate-300 focus:ring-brand-500">
+                                <span class="text-slate-700 font-medium">User Persona & Flow Diagram</span>
+                            </label>
+                            <label class="flex items-center space-x-3 p-3 bg-slate-50 rounded-xl cursor-pointer hover:bg-slate-100 transition">
+                                <input type="checkbox" class="w-4 h-4 text-brand-600 rounded border-slate-300 focus:ring-brand-500">
+                                <span class="text-slate-700 font-medium">Functional Requirements</span>
+                            </label>
+                            <label class="flex items-center space-x-3 p-3 bg-slate-50 rounded-xl cursor-pointer hover:bg-slate-100 transition">
+                                <input type="checkbox" class="w-4 h-4 text-brand-600 rounded border-slate-300 focus:ring-brand-500">
+                                <span class="text-slate-700 font-medium">Data Model & SQL Schema</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: SQL & DATA ANALYTICS -->
+        <section id="tab-analytics" class="tab-content space-y-6">
+            <div class="border-b border-slate-200 pb-5">
+                <h2 class="text-2xl font-bold text-slate-900 tracking-tight">SQL & Data Analytics Playground</h2>
+                <p class="text-sm text-slate-500">Eksplorasi query SQL interaktif dan analisis visualisasi dataset bisnis.</p>
+            </div>
+
+            <!-- SQL Playground Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Left: SQL Query Editor Mock -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-800 text-base">SQL Query Selector</h3>
+                        <span class="text-xs bg-amber-50 text-amber-700 px-2 py-1 rounded font-mono">Database: PostgreSQL</span>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Template Query Business Case:</label>
+                        <select id="sqlSelect" onchange="loadQueryTemplate()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                            <option value="top_products">1. Top 5 Produk Terlaris berdasarkan Revenue</option>
+                            <option value="conversion_rate">2. Hitung Conversion Rate Campaign Bulanan</option>
+                            <option value="user_cohort">3. Filter Transaksi Affiliate dengan Komisi > 50K</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">SQL Window:</label>
+                        <textarea id="sqlCode" rows="6" class="w-full font-mono text-xs bg-slate-900 text-emerald-400 p-4 rounded-xl focus:outline-none leading-relaxed"></textarea>
+                    </div>
+
+                    <div class="flex space-x-3">
+                        <button onclick="runSqlQuery()" class="flex-1 py-2.5 bg-amber-600 text-white text-xs font-semibold rounded-xl hover:bg-amber-700 transition flex items-center justify-center">
+                            <i class="fa-solid fa-play mr-2"></i> Execute Query
+                        </button>
+                        <button onclick="copyText(document.getElementById('sqlCode').value)" class="py-2.5 px-4 bg-slate-100 text-slate-700 text-xs font-semibold rounded-xl hover:bg-slate-200 transition">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right: Simulated Query Results Output -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-800 text-base">Query Result Output</h3>
+                        <span class="text-xs text-emerald-600 font-medium" id="queryStatus"><i class="fa-solid fa-circle-check"></i> Ready</span>
+                    </div>
+
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead class="bg-slate-100 text-slate-700 uppercase font-semibold border-b border-slate-200" id="tableHead">
+                                <!-- Dynamic Headers -->
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-slate-600 font-mono" id="tableBody">
+                                <!-- Dynamic Rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Visual Chart -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                <h3 class="font-bold text-slate-800 text-base mb-4">Category Revenue Breakdown</h3>
+                <div class="relative h-64 w-full">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: AFFILIATE TRACKER -->
+        <section id="tab-affiliate" class="tab-content space-y-6">
+            <div class="border-b border-slate-200 pb-5">
+                <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Shopee Affiliate Link & Performance Tracker</h2>
+                <p class="text-sm text-slate-500">Kelola dan analisis performa link affiliate produk untuk memaksimalkan konversi.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Add Link Form -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                    <h3 class="font-bold text-slate-800 text-base flex items-center">
+                        <i class="fa-solid fa-link text-rose-500 mr-2"></i> Tambah Link Affiliate
+                    </h3>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Produk / Item</label>
+                        <input type="text" id="aff-name" placeholder="e.g. Ergonomic Office Chair" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori</label>
+                        <select id="aff-category" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:outline-none">
+                            <option value="Electronics">Electronics & Tech</option>
+                            <option value="Fashion">Fashion & Apparel</option>
+                            <option value="Home Living">Home Living & Furniture</option>
+                            <option value="Beauty">Beauty & Personal Care</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Custom / SubID Link</label>
+                        <input type="text" id="aff-link" placeholder="https://shope.ee/xyz123" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:outline-none">
+                    </div>
+
+                    <button onclick="addAffiliateLink()" class="w-full py-2.5 bg-rose-600 text-white text-sm font-semibold rounded-xl hover:bg-rose-700 transition flex items-center justify-center">
+                        <i class="fa-solid fa-plus mr-2"></i> Simpan Link Affiliate
+                    </button>
+                </div>
+
+                <!-- Link Data Table -->
+                <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-800 text-base">Active Affiliate Links</h3>
+                        <span class="text-xs text-slate-500">Klik icon copy untuk menyalin link</span>
+                    </div>
+
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead class="bg-slate-100 text-slate-700 uppercase font-semibold border-b border-slate-200">
+                                <tr>
+                                    <th class="p-3">Nama Produk</th>
+                                    <th class="p-3">Kategori</th>
+                                    <th class="p-3">Klik</th>
+                                    <th class="p-3">Est. Komisi</th>
+                                    <th class="p-3 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100" id="affiliateTableBody">
+                                <!-- Dynamic Rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // --- Tab Switching Logic ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(el => {
+                el.classList.remove('bg-slate-800', 'text-white');
+                el.classList.add('text-slate-300');
+            });
+
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-slate-800', 'text-white');
+            }
+
+            // Close mobile menu on tab click
+            const sidebar = document.getElementById('sidebar');
+            if (window.innerWidth < 768) {
+                sidebar.classList.add('hidden');
+            }
+        }
+
+        // --- Toast Notification ---
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.innerText = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        // --- Copy to Clipboard Utility ---
+        function copyText(textOrElement) {
+            let str = typeof textOrElement === 'string' ? textOrElement : textOrElement.getAttribute('data-copy');
+            if (!str && textOrElement.innerText) str = textOrElement.innerText;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = str;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('Teks berhasil disalin ke clipboard!');
+        }
+
+        // --- Tab 2: User Story Generator Logic ---
+        let storiesCount = 2;
+        function generateUserStory() {
+            const role = document.getElementById('us-user').value.trim();
+            const action = document.getElementById('us-action').value.trim();
+            const value = document.getElementById('us-value').value.trim();
+            const ac = document.getElementById('us-ac').value.trim();
+
+            if (!role || !action || !value) {
+                showToast('Harap isi role, action, dan business value!');
+                return;
+            }
+
+            storiesCount++;
+            const storyCode = `US-00${storiesCount}`;
+            const container = document.getElementById('stories-container');
+
+            const storyHTML = `
+                <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2 relative animate-fade-in">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-brand-600 bg-brand-50 px-2.5 py-0.5 rounded-md border border-brand-200">${storyCode}</span>
+                        <button onclick="copyText(this)" data-copy="As a ${role}, I want to ${action} so that ${value}." class="text-xs text-slate-400 hover:text-slate-600"><i class="fa-regular fa-copy mr-1"></i>Copy</button>
+                    </div>
+                    <p class="text-sm font-semibold text-slate-800">
+                        As a <span class="text-brand-600">${role}</span>, I want to <span class="text-brand-600">${action}</span> so that <span class="text-brand-600">${value}</span>.
+                    </p>
+                    ${ac ? `<div class="text-xs text-slate-600 bg-white p-2.5 rounded-lg border border-slate-200"><strong>AC:</strong> ${ac.replace(/\n/g, '<br>')}</div>` : ''}
+                </div>
+            `;
+
+            container.insertAdjacentHTML('afterbegin', storyHTML);
+            document.getElementById('stat-stories-count').innerText = storiesCount + 22; // stat counter bump
+            document.getElementById('stories-badge').innerText = `${storiesCount} Stories`;
+
+            // Reset Form Inputs
+            document.getElementById('us-user').value = '';
+            document.getElementById('us-action').value = '';
+            document.getElementById('us-value').value = '';
+            document.getElementById('us-ac').value = '';
+
+            showToast('User Story baru berhasil dibuat!');
+        }
+
+        // --- Tab 3: SQL Playground Logic ---
+        const sqlTemplates = {
+            top_products: {
+                sql: `SELECT \n  product_name,\n  category,\n  SUM(sales_count) AS total_sold,\n  SUM(revenue_idr) AS total_revenue\nFROM affiliate_orders\nWHERE order_date >= '2026-01-01'\nGROUP BY 1, 2\nORDER BY total_revenue DESC\nLIMIT 5;`,
+                headers: ['product_name', 'category', 'total_sold', 'total_revenue (IDR)'],
+                rows: [
+                    ['Ergonomic Desk Chair', 'Home Living', '142', 'Rp 42.600.000'],
+                    ['Mechanical Keyboard Wireless', 'Electronics', '98', 'Rp 29.400.000'],
+                    ['Stand Laptop Aluminum', 'Electronics', '210', 'Rp 18.900.000'],
+                    ['Tumblr Thermal 1L', 'Home Living', '320', 'Rp 16.000.000'],
+                    ['Serum Head-to-Toe', 'Beauty', '180', 'Rp 14.400.000']
+                ]
+            },
+            conversion_rate: {
+                sql: `SELECT \n  campaign_name,\n  clicks,\n  conversions,\n  ROUND((conversions::decimal / clicks) * 100, 2) AS conversion_rate_pct\nFROM campaign_metrics\nORDER BY conversion_rate_pct DESC;`,
+                headers: ['campaign_name', 'clicks', 'conversions', 'conversion_rate (%)'],
+                rows: [
+                    ['Shopee 3.3 Mega Sale', '1,250', '68', '5.44%'],
+                    ['Payday Sale Mid-Month', '840', '39', '4.64%'],
+                    ['Tech Gadget Review Video', '450', '18', '4.00%']
+                ]
+            },
+            user_cohort: {
+                sql: `SELECT \n  order_id,\n  product_name,\n  commission_amount,\n  status\nFROM affiliate_commissions\nWHERE commission_amount > 50000\n  AND status = 'COMPLETED'\nORDER BY commission_amount DESC;`,
+                headers: ['order_id', 'product_name', 'commission_amount', 'status'],
+                rows: [
+                    ['ORD-99812', 'Ergonomic Desk Chair', 'Rp 85.000', 'COMPLETED'],
+                    ['ORD-99844', 'Mechanical Keyboard Wireless', 'Rp 65.000', 'COMPLETED'],
+                    ['ORD-99901', 'Smartwatch Series 7', 'Rp 55.000', 'COMPLETED']
+                ]
+            }
+        };
+
+        function loadQueryTemplate() {
+            const val = document.getElementById('sqlSelect').value;
+            const template = sqlTemplates[val];
+            if (template) {
+                document.getElementById('sqlCode').value = template.sql;
+                renderSqlResults(template.headers, template.rows);
+            }
+        }
+
+        function runSqlQuery() {
+            const val = document.getElementById('sqlSelect').value;
+            const template = sqlTemplates[val];
+            if (template) {
+                renderSqlResults(template.headers, template.rows);
+                showToast('Query berhasil dieksekusi!');
+            }
+        }
+
+        function renderSqlResults(headers, rows) {
+            const head = document.getElementById('tableHead');
+            const body = document.getElementById('tableBody');
+
+            head.innerHTML = `<tr>${headers.map(h => `<th class="p-3">${h}</th>`).join('')}</tr>`;
+            body.innerHTML = rows.map(r => `<tr>${r.map(c => `<td class="p-3">${c}</td>`).join('')}</tr>`).join('');
+        }
+
+        // --- Tab 4: Affiliate Data Logic ---
+        const initialAffiliates = [
+            { name: 'Ergonomic Chair Stand', category: 'Home Living', clicks: 420, commission: 'Rp 450.000', link: 'https://shope.ee/chair1' },
+            { name: 'Wireless Mechanical Keyboard', category: 'Electronics', clicks: 310, commission: 'Rp 380.000', link: 'https://shope.ee/kb123' },
+            { name: 'Serum Brightening 30ml', category: 'Beauty', clicks: 650, commission: 'Rp 290.000', link: 'https://shope.ee/serum1' }
+        ];
+
+        function renderAffiliateTable() {
+            const body = document.getElementById('affiliateTableBody');
+            body.innerHTML = initialAffiliates.map(item => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="p-3 font-medium text-slate-800">${item.name}</td>
+                    <td class="p-3"><span class="px-2 py-0.5 bg-slate-100 rounded text-slate-600">${item.category}</span></td>
+                    <td class="p-3 font-mono">${item.clicks}</td>
+                    <td class="p-3 font-medium text-emerald-600">${item.commission}</td>
+                    <td class="p-3 text-right">
+                        <button onclick="copyText('${item.link}')" class="p-1.5 bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-200 transition">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function addAffiliateLink() {
+            const name = document.getElementById('aff-name').value.trim();
+            const category = document.getElementById('aff-category').value;
+            const link = document.getElementById('aff-link').value.trim();
+
+            if (!name || !link) {
+                showToast('Harap isi nama produk dan link affiliate!');
+                return;
+            }
+
+            initialAffiliates.unshift({
+                name: name,
+                category: category,
+                clicks: 0,
+                commission: 'Rp 0',
+                link: link
+            });
+
+            renderAffiliateTable();
+
+            document.getElementById('aff-name').value = '';
+            document.getElementById('aff-link').value = '';
+            showToast('Link affiliate berhasil ditambahkan!');
+        }
+
+        // --- Initialize Charts & Event Listeners on Load ---
+        window.onload = function() {
+            // Mobile Menu Toggle
+            document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+                const sidebar = document.getElementById('sidebar');
+                sidebar.classList.toggle('hidden');
+            });
+
+            // Set Initial Tab State
+            switchTab('overview');
+            loadQueryTemplate();
+            renderAffiliateTable();
+
+            // Chart 1: Traffic vs Revenue (Overview Tab)
+            const ctx1 = document.getElementById('overviewChart').getContext('2d');
+            new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [
+                        {
+                            label: 'Clicks',
+                            data: [400, 750, 900, 1200, 1500, 1840],
+                            borderColor: '#6366f1',
+                            backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                            fill: true,
+                            tension: 0.3
+                        },
+                        {
+                            label: 'Conversions',
+                            data: [20, 35, 42, 55, 62, 78],
+                            borderColor: '#10b981',
+                            backgroundColor: 'transparent',
+                            borderDash: [5, 5],
+                            tension: 0.3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+
+            // Chart 2: Category Breakdown (Analytics Tab)
+            const ctx2 = document.getElementById('categoryChart').getContext('2d');
+            new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: ['Electronics', 'Home Living', 'Beauty', 'Fashion'],
+                    datasets: [{
+                        label: 'Revenue (in K IDR)',
+                        data: [4800, 3200, 2100, 1500],
+                        backgroundColor: ['#6366f1', '#f59e0b', '#ec4899', '#10b981'],
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } }
+                }
+            });
+        };
+    </script>
+</body>
+</html>
