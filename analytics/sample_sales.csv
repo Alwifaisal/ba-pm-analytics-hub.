@@ -1,0 +1,9 @@
+date,branch,channel,item_name,qty_sold,revenue_idr,expected_stock_kg,actual_stock_kg
+2026-12-01,Branch 1,POS QRIS,Sate Ayam (10 pcs),85,2125000,12.0,11.6
+2026-12-01,Branch 1,POS Cash,Es Teh Manis,110,660000,20.0,19.8
+2026-12-02,Branch 2,POS QRIS,Sate Kambing (10 pcs),52,1820000,9.5,8.7
+2026-12-02,Branch 2,Shopee Affiliate,Paket Bundle Sambal,34,1360000,5.0,5.0
+2026-12-03,Branch 3,POS QRIS,Sate Ayam (10 pcs),94,2350000,13.0,12.9
+2026-12-03,Branch 3,POS Cash,Lontong,78,390000,15.0,14.7
+2026-12-04,Branch 4,Shopee Affiliate,Paket Bundle Sambal,41,1640000,6.0,5.9
+2026-12-04,Branch 4,POS QRIS,Sate Taichan (10 pcs),67,1675000,10.0,9.2
