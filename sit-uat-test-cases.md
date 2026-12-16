@@ -9,7 +9,7 @@ Dokumen skenario pengujian fungsional dan validasi data untuk memastikan seluruh
 | Phase | Scope | Total Test Cases | Passed | Pending / In Progress |
 | :--- | :--- | :---: | :---: | :---: |
 | **SIT (System Integration)** | Validasi kalkulasi Python (`pandas`), kueri SQL, & penanganan *edge case* data | 4 | 4 | 0 |
-| **UAT (User Acceptance)** | Validasi kesesuaian bisnis multi-cabang, atribusi affiliate, & tampilan dashboard web | 3 | 2 | 1 |
+| **UAT (User Acceptance)** | Validasi kesesuaian bisnis multi-cabang, atribusi affiliate, & tampilan dashboard web | 3 | 2 | 0 |
 
 ---
 
@@ -23,7 +23,7 @@ Dokumen skenario pengujian fungsional dan validasi data untuk memastikan seluruh
 | **TC-04** | `REQ-03` | UAT | Perbandingan performa kanal `Shopee Affiliate` vs `Outlet POS` | Jalankan kueri #3 pada `sql/branch_sales_and_shrinkage.sql` untuk mengelompokkan kanal `Shopee Affiliate` dan gabungan kanal POS (`POS QRIS`, `POS Cash`). | Sistem memisahkan kelompok `Affiliate` (2 record, total Rp 3.000.000) dan `Outlet POS` (6 record, total Rp 11.000.000) beserta rata-rata omzet per transaksi. | Pass |
 | **TC-05** | `REQ-01` | UAT | Validasi alur pencatatan pembayaran POS QRIS & pengurangan stok | Simulasikan skenario Gherkin #1 di `user-story-templates.md` pada alur POS cabang. | Transaksi tercatat sebagai `POS QRIS`, struk tercetak, dan stok bahan baku berkurang sesuai resep standar menu. | Pass |
 | **TC-06** | `REQ-04` | UAT | Aksesibilitas dan responsivitas modul di Web Dashboard | Buka `index.html` pada layar desktop dan tampilan mobile browser, lalu uji navigasi antar modul BA/PM & Analytics. | Seluruh tab navigasi, kartu ringkasan, dan grafik tampil rapi tanpa elemen terpotong atau error pada *console* browser. | Pass |
-| **TC-07** | `REQ-04` | UAT | Sinkronisasi dinamis dataset CSV ke grafik Web Dashboard | Muat ringkasan metrik `sample_sales.csv` ke komponen visualisasi `app.js` / `index.html`. | Grafik dan tabel di web dashboard menampilkan angka yang selaras dengan `analytics/sample_sales.csv`. | Planned |
+| **TC-07** | `REQ-04` | UAT | Sinkronisasi dinamis dataset CSV ke grafik Web Dashboard | Muat ringkasan metrik `sample_sales.csv` ke komponen visualisasi `app.js` / `index.html`. | Grafik dan tabel di web dashboard menampilkan angka yang selaras dengan `analytics/sample_sales.csv`. | Pass |
 
 ---
 
